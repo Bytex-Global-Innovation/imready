@@ -103,11 +103,7 @@ export default function LandingHeader() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <ReserveCta
-              placement="header"
-              showReassurance={false}
-              showPendingNote={false}
-            />
+            <ReserveCta placement="header" showReassurance={false} />
             <button
               type="button"
               className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--landing-foreground)]/15 bg-white text-[var(--landing-foreground)] transition-colors hover:bg-[var(--landing-bg)] md:size-11 lg:hidden"
