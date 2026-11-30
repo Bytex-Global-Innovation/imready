@@ -156,7 +156,6 @@ export default function FounderLandingPage() {
               <ReserveCta
                 className="mt-6"
                 showReassurance={false}
-                showPendingNote={false}
               />
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--landing-muted)]">
                 {REFUND_COPY}
