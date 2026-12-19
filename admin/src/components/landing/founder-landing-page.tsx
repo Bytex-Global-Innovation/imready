@@ -140,7 +140,7 @@ export default function FounderLandingPage() {
               </p>
               <h1
                 id="page-title"
-                className="mt-4 font-[family-name:var(--font-landing-display)] text-[2rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl"
+                className="mt-4 font-[family-name:var(--font-landing-display)] text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-5xl"
               >
                 {HERO.title}
               </h1>
