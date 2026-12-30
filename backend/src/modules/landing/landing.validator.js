@@ -2,47 +2,169 @@
 
 const Joi = require('joi');
 
-const phaseSchema = Joi.object({
-  phase: Joi.string().trim().max(40).required(),
-  involvement: Joi.string().trim().max(40).required(),
-  effort: Joi.string().trim().max(40).allow(null, '').optional(),
-}).unknown(false);
+// Option ids and limits mirror admin/src/constants/share-problem.ts.
+const PERSONAS = [
+  'tech-founder',
+  'non-tech-founder',
+  'salon-owner',
+  'school-owner',
+  'smb-owner',
+  'corporate',
+  'other',
+];
+const GOALS = [
+  'build-product',
+  'idea-to-prototype',
+  'solve-problem',
+  'automate-process',
+  'explore-ai',
+  'build-ai-agent',
+  'validate-idea',
+  'not-sure',
+];
+const HEARD_FROM = [
+  'whatsapp',
+  'linkedin',
+  'google',
+  'founder',
+  'college',
+  'event',
+  'other',
+];
+const RUNNING_FOR = ['just-starting', 'under-1-year', '1-3-years', '3-plus-years'];
+const TEAM_SIZE = ['just-me', '2-10', '11-50', '50-plus'];
+const BLOCKERS = ['no-time', 'no-tech-person', 'too-costly', 'unsure-works', 'other'];
+const HELP_NEEDED = [
+  'customer-app',
+  'staff-tool',
+  'whatsapp-reminders',
+  'simple-reports',
+  'not-sure',
+  'other',
+];
+const TIMELINES = ['immediately', 'within-month', '1-3-months', 'exploring'];
 
-const shareProblemSchema = Joi.object({
-  name: Joi.string().trim().min(2).max(160).required(),
-  company: Joi.string().trim().min(2).max(200).required(),
-  email: Joi.string().trim().email().max(255).required(),
-  phone: Joi.string().trim().min(8).max(40).required(),
-  paymentReference: Joi.string()
+/** Returns the number as +<country><number>, or null when it is not usable. */
+function normalizePhone(value) {
+  const raw = String(value).trim();
+  if (!/^\+?[\d\s().-]+$/.test(raw)) return null;
+  const digits = raw.replace(/\D/g, '');
+
+  if (raw.startsWith('+') && !digits.startsWith('91')) {
+    return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+  }
+  const local = digits.replace(/^(?:91|0)(?=\d{10}$)/, '');
+  return /^[6-9]\d{9}$/.test(local) ? `+91${local}` : null;
+}
+
+/** Trimmed text that must hold something readable, with one message per field. */
+function text({ min, max, pattern, message }) {
+  return Joi.string()
     .trim()
-    .min(4)
-    .max(64)
-    .pattern(/^[\w ./_-]+$/)
-    .required(),
-  ideaStage: Joi.string().valid('rough', 'defined').required(),
-  problem: Joi.string().trim().min(15).max(5000).required(),
-  blocker: Joi.string().trim().min(1).max(64).required(),
-  blockerOther: Joi.string().trim().max(255).allow('').default(''),
-  projectTypes: Joi.array()
-    .items(Joi.string().trim().max(64))
-    .min(1)
-    .max(20)
-    .required(),
-  projectTypeOther: Joi.string().trim().max(255).allow('').default(''),
-  readyPlan: Joi.array().items(phaseSchema).min(1).max(20).required(),
-  message: Joi.string().trim().max(20000).allow('').default(''),
-  source: Joi.string().trim().max(80).allow('').default('imready-admin-landing'),
+    .min(min)
+    .max(max)
+    .pattern(pattern)
+    .required()
+    .messages({
+      '*': message,
+      'string.max': `Keep this under ${max} characters.`,
+    });
+}
+
+function choice(ids, message) {
+  return Joi.string().valid(...ids).required().messages({ '*': message });
+}
+
+const otherText = (max, message) =>
+  Joi.string().trim().min(2).max(max).required().messages({
+    '*': message,
+    'string.max': `Keep this under ${max} characters.`,
+  });
+
+const interestSchema = Joi.object({
+  /** Present when the founder goes back and edits step 1. */
+  uuid: Joi.string().guid().optional(),
+  name: text({
+    min: 2,
+    max: 160,
+    pattern: /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u,
+    message: 'Enter your name using letters only.',
+  }),
+  company: text({
+    min: 2,
+    max: 200,
+    pattern: /[\p{L}\p{N}]/u,
+    message: 'Enter your business name.',
+  }),
+  role: text({
+    min: 2,
+    max: 120,
+    pattern: /\p{L}/u,
+    message: 'Enter your role, e.g. Owner.',
+  }),
+  phone: Joi.string()
+    .required()
+    .custom((value, helpers) => normalizePhone(value) ?? helpers.error('any.invalid'))
+    .messages({ '*': 'Enter a valid 10-digit WhatsApp number.' }),
+  persona: choice(PERSONAS, 'Choose what describes you best.'),
+  goal: choice(GOALS, 'Choose what you want to do.'),
+  heardFrom: Joi.string()
+    .valid(...HEARD_FROM)
+    .allow('')
+    .default('')
+    .messages({ '*': 'Choose one of the listed options.' }),
+  heardFromOther: Joi.when('heardFrom', {
+    is: 'other',
+    then: otherText(160, 'Tell us where you heard about us.'),
+    otherwise: Joi.any().strip(),
+  }),
 }).unknown(false);
 
+const detailsSchema = Joi.object({
+  businessType: text({
+    min: 2,
+    max: 160,
+    pattern: /\p{L}/u,
+    message: 'Enter the kind of business, e.g. School.',
+  }),
+  runningFor: choice(RUNNING_FOR, 'Choose how long it has been running.'),
+  teamSize: choice(TEAM_SIZE, 'Choose how many people work there.'),
+  problem: text({
+    min: 15,
+    max: 2000,
+    pattern: /\p{L}/u,
+    message: 'Describe the problem in a sentence or two.',
+  }),
+  blocker: choice(BLOCKERS, "Choose what's stopping you today."),
+  helpNeeded: Joi.array()
+    .items(Joi.string().valid(...HELP_NEEDED))
+    .unique()
+    .default([])
+    .messages({ '*': 'Choose from the listed options.' }),
+  helpNeededOther: Joi.when('helpNeeded', {
+    is: Joi.array().items(Joi.string().valid('other').required(), Joi.any()).required(),
+    then: otherText(255, 'Describe what you need.'),
+    otherwise: Joi.any().strip(),
+  }),
+  timeline: choice(TIMELINES, 'Choose how soon you want this solved.'),
+}).unknown(false);
+
+/** 400s carry `errors` keyed by field so the form can mark the right inputs. */
 function validateBody(schema) {
   return (req, res, next) => {
-    const { error, value } = schema.validate(req.body, {
-      abortEarly: true,
+    const { error, value } = schema.validate(req.body ?? {}, {
+      abortEarly: false,
       stripUnknown: true,
     });
     if (error) {
+      const errors = {};
+      for (const detail of error.details) {
+        const field = String(detail.path[0] ?? 'form');
+        errors[field] ??= detail.message;
+      }
       return res.status(400).json({
-        message: error.details[0]?.message || 'Invalid request',
+        message: Object.values(errors)[0] || 'Invalid request',
+        errors,
       });
     }
     req.body = value;
@@ -51,6 +173,7 @@ function validateBody(schema) {
 }
 
 module.exports = {
-  shareProblemSchema,
+  interestSchema,
+  detailsSchema,
   validateBody,
 };

@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Search } from "@/components/icons";
 import Breadcrumb from "@/components/ui/breadcrumb";
+import ClientStatus from "@/components/ui/client-status";
 import { PanelLoader } from "@/components/ui/line-loader";
 import Pagination from "@/components/ui/pagination";
 import { useDataLoader } from "@/hooks/use-data-loader";
+import { TIMELINE_OPTIONS, optionLabel } from "@/constants/share-problem";
 import { clientsApi, type ClientSubmission } from "@/lib/api";
 
 const BREADCRUMBS = [
@@ -23,14 +25,10 @@ function initials(name: string) {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
-function ideaStageLabel(value: string) {
-  if (value === "rough") return "Rough idea";
-  if (value === "defined") return "Defined problem";
-  return value || "—";
-}
 
 function truncate(value: string, max = 72) {
   const text = value.trim();
+  if (!text) return "—";
   if (text.length <= max) return text;
   return `${text.slice(0, max - 1)}…`;
 }
@@ -100,8 +98,8 @@ export default function ClientsPage() {
               Clients
             </h1>
             <p className="mt-1 max-w-xl text-sm leading-6 text-[#5a7aa0]">
-              Founders who submitted the Share your problem form after reserving
-              a spot. Synced live from landing submissions.
+              Founders who signed up on the landing page. Step 1 saves their
+              contact details, step 2 adds the problem.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#cfe0f5] bg-white/80 px-3 py-1.5 text-xs font-medium text-[#3b6fb0]">
@@ -122,7 +120,7 @@ export default function ClientsPage() {
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Name, company, email, phone, or UTR"
+              placeholder="Name, business, WhatsApp, email, or UTR"
               className="admin-input w-full pl-9"
             />
           </div>
@@ -143,24 +141,23 @@ export default function ClientsPage() {
                 No client submissions yet
               </p>
               <p className="mt-1 text-xs text-[#6b7280]">
-                When a founder submits Share your problem on the landing page,
-                it will show up here.
+                When a founder signs up on the landing page, they will show up
+                here.
               </p>
             </div>
           </div>
         ) : (
           <>
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[1100px] text-left text-sm">
+              <table className="w-full min-w-[940px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#e8eef6] bg-[#f7faff] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7a94b3]">
                     <th className="px-5 py-3.5">Name</th>
-                    <th className="px-3 py-3.5">Company</th>
-                    <th className="px-3 py-3.5">Email</th>
-                    <th className="px-3 py-3.5">Phone / WhatsApp</th>
-                    <th className="px-3 py-3.5">UTR</th>
-                    <th className="px-3 py-3.5">Idea stage</th>
+                    <th className="px-3 py-3.5">Business</th>
+                    <th className="px-3 py-3.5">WhatsApp</th>
+                    <th className="px-3 py-3.5">Status</th>
                     <th className="px-3 py-3.5">Problem</th>
+                    <th className="px-3 py-3.5">Timeline</th>
                     <th className="px-3 py-3.5">Submitted</th>
                     <th className="px-5 py-3.5 text-right">Action</th>
                   </tr>
@@ -176,22 +173,30 @@ export default function ClientsPage() {
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3b6fb0] text-[11px] font-semibold text-white">
                             {initials(client.name)}
                           </span>
-                          <p className="truncate font-semibold text-[#0b1c30]">
-                            {client.name}
-                          </p>
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-[#0b1c30]">
+                              {client.name}
+                            </p>
+                            {client.role ? (
+                              <p className="truncate text-xs text-[#64748b]">
+                                {client.role}
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
                       </td>
                       <td className="px-3 py-4 text-[#334155]">{client.company}</td>
-                      <td className="px-3 py-4 text-[#334155]">{client.email}</td>
-                      <td className="px-3 py-4 text-[#334155]">{client.phone}</td>
-                      <td className="px-3 py-4 font-mono text-xs text-[#475569]">
-                        {client.paymentReference}
+                      <td className="px-3 py-4 whitespace-nowrap text-[#334155]">
+                        {client.phone}
                       </td>
-                      <td className="px-3 py-4 text-[#334155]">
-                        {ideaStageLabel(client.ideaStage)}
+                      <td className="px-3 py-4">
+                        <ClientStatus status={client.status} />
                       </td>
                       <td className="max-w-[220px] px-3 py-4 text-[#475569]">
                         {truncate(client.problem)}
+                      </td>
+                      <td className="px-3 py-4 text-[#334155]">
+                        {optionLabel(TIMELINE_OPTIONS, client.timeline) || "—"}
                       </td>
                       <td className="px-3 py-4 text-[#64748b]">
                         {client.submittedAtLabel}
@@ -199,7 +204,7 @@ export default function ClientsPage() {
                       <td className="px-5 py-4 text-right">
                         <Link
                           href={`/clients/${client.id}`}
-                          className="inline-flex cursor-pointer items-center rounded-full border border-[#d7e0ef] bg-white px-3 py-1.5 text-xs font-semibold text-[#3b6fb0] transition-colors hover:border-[#3b6fb0] hover:bg-[#eaf3ff]"
+                          className="inline-flex cursor-pointer items-center rounded-full border border-[#d7e0ef] bg-white px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#3b6fb0] transition-colors hover:border-[#3b6fb0] hover:bg-[#eaf3ff]"
                         >
                           View all
                         </Link>
@@ -222,17 +227,11 @@ export default function ClientsPage() {
                       <p className="truncate text-sm text-[#475569]">
                         {client.company}
                       </p>
-                      <p className="mt-1 truncate text-xs text-[#64748b]">
-                        {client.email}
-                      </p>
-                      <p className="truncate text-xs text-[#64748b]">
+                      <p className="mt-1 mb-2 truncate text-xs text-[#64748b]">
                         {client.phone}
                       </p>
-                      <p className="mt-2 font-mono text-[11px] text-[#475569]">
-                        UTR: {client.paymentReference}
-                      </p>
-                      <p className="mt-1 text-xs text-[#64748b]">
-                        {ideaStageLabel(client.ideaStage)} ·{" "}
+                      <ClientStatus status={client.status} />
+                      <p className="mt-2 text-xs text-[#64748b]">
                         {truncate(client.problem, 60)}
                       </p>
                       <div className="mt-3 flex items-center justify-between gap-3">

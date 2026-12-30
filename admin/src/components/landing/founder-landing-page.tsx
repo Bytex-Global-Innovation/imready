@@ -101,19 +101,7 @@ export default function FounderLandingPage() {
           id="main"
           className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14"
         >
-          <a
-            href="/"
-            className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
-            onClick={(event) => {
-              event.preventDefault();
-              exitShareProblem(setHash);
-            }}
-          >
-            Back
-          </a>
-          <div className="mt-4">
-            <ShareProblemForm />
-          </div>
+          <ShareProblemForm onExit={() => exitShareProblem(setHash)} />
         </main>
       </div>
     );

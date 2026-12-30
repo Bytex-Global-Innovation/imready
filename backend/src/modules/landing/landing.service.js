@@ -21,14 +21,26 @@ function serializeClient(row, { includeMessage = false } = {}) {
   const base = {
     id: String(row.id),
     uuid: row.uuid,
+    status: row.status,
     name: row.name,
     company: row.company,
-    email: row.email,
+    role: row.role || '',
     phone: row.phone,
-    paymentReference: row.paymentReference,
-    ideaStage: row.ideaStage,
-    problem: row.problem,
-    blocker: row.blocker,
+    persona: row.persona || '',
+    goal: row.goal || '',
+    heardFrom: row.heardFrom || '',
+    heardFromOther: row.heardFromOther || '',
+    businessType: row.businessType || '',
+    runningFor: row.runningFor || '',
+    teamSize: row.teamSize || '',
+    helpNeeded: Array.isArray(row.helpNeeded) ? row.helpNeeded : [],
+    helpNeededOther: row.helpNeededOther || '',
+    timeline: row.timeline || '',
+    email: row.email || '',
+    paymentReference: row.paymentReference || '',
+    ideaStage: row.ideaStage || '',
+    problem: row.problem || '',
+    blocker: row.blocker || '',
     blockerOther: row.blockerOther || '',
     projectTypes: Array.isArray(row.projectTypes) ? row.projectTypes : [],
     projectTypeOther: row.projectTypeOther || '',
@@ -46,32 +58,56 @@ function serializeClient(row, { includeMessage = false } = {}) {
   return base;
 }
 
-async function createShareProblem(payload) {
-  const row = await LandingShareProblem.create({
-    uuid: crypto.randomUUID(),
+/** Step 1. Creates the lead, or updates it when the founder edits step 1. */
+async function saveInterest(payload) {
+  const fields = {
     name: payload.name,
     company: payload.company,
-    email: payload.email.toLowerCase(),
+    role: payload.role,
     phone: payload.phone,
-    paymentReference: payload.paymentReference,
-    ideaStage: payload.ideaStage,
+    persona: payload.persona,
+    goal: payload.goal,
+    heardFrom: payload.heardFrom || null,
+    heardFromOther: payload.heardFromOther || null,
+  };
+
+  const existing = payload.uuid
+    ? await LandingShareProblem.findOne({ where: { uuid: payload.uuid } })
+    : null;
+  if (existing) {
+    await existing.update(fields);
+    return { uuid: existing.uuid };
+  }
+
+  const row = await LandingShareProblem.create({
+    ...fields,
+    uuid: crypto.randomUUID(),
+    status: 'interested',
+  });
+  return { uuid: row.uuid };
+}
+
+/** Step 2. Completes the lead saved in step 1. */
+async function saveDetails(uuid, payload) {
+  const row = await LandingShareProblem.findOne({ where: { uuid } });
+  if (!row) {
+    const error = new Error('We could not find your signup. Please start again.');
+    error.status = 404;
+    throw error;
+  }
+
+  await row.update({
+    businessType: payload.businessType,
+    runningFor: payload.runningFor,
+    teamSize: payload.teamSize,
     problem: payload.problem,
     blocker: payload.blocker,
-    blockerOther: payload.blocker === 'other' ? payload.blockerOther || '' : '',
-    projectTypes: payload.projectTypes,
-    projectTypeOther: payload.projectTypes.includes('other')
-      ? payload.projectTypeOther || ''
-      : '',
-    readyPlan: payload.readyPlan,
-    messageText: payload.message || '',
-    source: payload.source || 'imready-admin-landing',
+    helpNeeded: payload.helpNeeded,
+    helpNeededOther: payload.helpNeededOther || null,
+    timeline: payload.timeline,
+    status: 'submitted',
   });
-
-  return {
-    id: String(row.id),
-    uuid: row.uuid,
-    createdAt: row.createdAt,
-  };
+  return { uuid: row.uuid };
 }
 
 async function listShareProblems({ page = 1, pageSize = 10, search } = {}) {
@@ -84,6 +120,7 @@ async function listShareProblems({ page = 1, pageSize = 10, search } = {}) {
     where[Op.or] = [
       { name: { [Op.like]: term } },
       { company: { [Op.like]: term } },
+      { businessType: { [Op.like]: term } },
       { email: { [Op.like]: term } },
       { phone: { [Op.like]: term } },
       { paymentReference: { [Op.like]: term } },
@@ -117,7 +154,8 @@ async function getShareProblem(id) {
 }
 
 module.exports = {
-  createShareProblem,
+  saveInterest,
+  saveDetails,
   listShareProblems,
   getShareProblem,
 };

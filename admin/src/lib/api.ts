@@ -1822,10 +1822,24 @@ export interface ClientReadyPlanItem {
 export interface ClientSubmission {
   id: string;
   uuid: string;
+  /** interested = step 1 only, submitted = both steps. */
+  status: "interested" | "submitted";
   name: string;
   company: string;
-  email: string;
+  role: string;
   phone: string;
+  persona: string;
+  goal: string;
+  heardFrom: string;
+  heardFromOther: string;
+  businessType: string;
+  runningFor: string;
+  teamSize: string;
+  helpNeeded: string[];
+  helpNeededOther: string;
+  timeline: string;
+  /** Email, UTR, idea stage, project types and plan: earlier form only. */
+  email: string;
   paymentReference: string;
   ideaStage: ClientIdeaStage | string;
   problem: string;

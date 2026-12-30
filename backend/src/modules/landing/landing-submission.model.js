@@ -16,6 +16,14 @@ const LandingShareProblem = sequelize.define(
       allowNull: false,
       unique: true,
     },
+    /** interested = step 1 only, submitted = both steps. */
+    status: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: 'submitted',
+    },
+
+    // Step 1
     name: {
       type: DataTypes.STRING(160),
       allowNull: false,
@@ -24,31 +32,86 @@ const LandingShareProblem = sequelize.define(
       type: DataTypes.STRING(200),
       allowNull: false,
     },
-    email: {
-      type: DataTypes.STRING(255),
-      allowNull: false,
+    role: {
+      type: DataTypes.STRING(120),
+      allowNull: true,
     },
     phone: {
       type: DataTypes.STRING(40),
       allowNull: false,
     },
+    persona: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+    },
+    goal: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+    },
+    heardFrom: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+      field: 'heard_from',
+    },
+    heardFromOther: {
+      type: DataTypes.STRING(160),
+      allowNull: true,
+      field: 'heard_from_other',
+    },
+
+    // Step 2
+    businessType: {
+      type: DataTypes.STRING(160),
+      allowNull: true,
+      field: 'business_type',
+    },
+    runningFor: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+      field: 'running_for',
+    },
+    teamSize: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+      field: 'team_size',
+    },
+    problem: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    blocker: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    helpNeeded: {
+      type: DataTypes.JSON,
+      allowNull: true,
+      field: 'help_needed',
+    },
+    helpNeededOther: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      field: 'help_needed_other',
+    },
+    timeline: {
+      type: DataTypes.STRING(40),
+      allowNull: true,
+    },
+
+    // Only filled on rows from the earlier pay-first form.
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+    },
     paymentReference: {
       type: DataTypes.STRING(64),
-      allowNull: false,
+      allowNull: true,
       field: 'payment_reference',
     },
     ideaStage: {
       type: DataTypes.STRING(32),
-      allowNull: false,
+      allowNull: true,
       field: 'idea_stage',
-    },
-    problem: {
-      type: DataTypes.TEXT,
-      allowNull: false,
-    },
-    blocker: {
-      type: DataTypes.STRING(64),
-      allowNull: false,
     },
     blockerOther: {
       type: DataTypes.STRING(255),
@@ -58,7 +121,7 @@ const LandingShareProblem = sequelize.define(
     },
     projectTypes: {
       type: DataTypes.JSON,
-      allowNull: false,
+      allowNull: true,
       field: 'project_types',
     },
     projectTypeOther: {
@@ -69,7 +132,7 @@ const LandingShareProblem = sequelize.define(
     },
     readyPlan: {
       type: DataTypes.JSON,
-      allowNull: false,
+      allowNull: true,
       field: 'ready_plan',
     },
     messageText: {
@@ -78,6 +141,7 @@ const LandingShareProblem = sequelize.define(
       defaultValue: '',
       field: 'message_text',
     },
+
     source: {
       type: DataTypes.STRING(80),
       allowNull: false,

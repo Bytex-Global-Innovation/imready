@@ -15,7 +15,6 @@ export const SITE = {
   upiId: process.env.NEXT_PUBLIC_LANDING_UPI_ID || "9168605001@hdfc",
   upiPayeeName: process.env.NEXT_PUBLIC_LANDING_UPI_NAME || "Navah & Co",
   paymentLink: process.env.NEXT_PUBLIC_LANDING_PAYMENT_LINK || "TODO_PAYMENT_LINK",
-  formEndpoint: process.env.NEXT_PUBLIC_LANDING_FORM_ENDPOINT || "",
   shareProblemHash: "share-problem",
 } as const;
 
@@ -62,13 +61,12 @@ export function contactEmail() {
   return email;
 }
 
-/** Mailto for share-problem submit when a contact inbox is configured. */
-export function shareProblemMailto(message: string) {
-  const email = contactEmail();
-  if (!email) return null;
-  return `mailto:${email}?subject=${encodeURIComponent(
-    "ImReady — a problem to scope"
-  )}&body=${encodeURIComponent(message)}`;
+/** The WhatsApp number written for people, e.g. "+91 93707 56768". */
+export function whatsappDisplayNumber() {
+  if (!isConfigured(SITE.whatsappNumber)) return null;
+  const digits = SITE.whatsappNumber.replace(/\D/g, "");
+  const indian = digits.match(/^91(\d{5})(\d{5})$/);
+  return indian ? `+91 ${indian[1]} ${indian[2]}` : `+${digits}`;
 }
 
 export function paymentPageUrl() {

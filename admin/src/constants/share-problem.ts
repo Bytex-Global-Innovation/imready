@@ -1,308 +1,353 @@
-export const INVOLVEMENT_OPTIONS = [
+import { SITE } from "@/constants/founder-landing";
+
+export type Option = { readonly id: string; readonly label: string };
+
+// Option ids and limits mirror backend/src/modules/landing/landing.validator.js.
+export const PERSONA_OPTIONS: readonly Option[] = [
+  { id: "tech-founder", label: "Tech founder" },
+  { id: "non-tech-founder", label: "Non-tech founder" },
+  { id: "salon-owner", label: "Salon owner" },
+  { id: "school-owner", label: "School owner / management" },
+  { id: "smb-owner", label: "Small / medium business owner" },
+  { id: "corporate", label: "Corporate professional / employee" },
+  { id: "other", label: "Other" },
+];
+
+export const GOAL_OPTIONS: readonly Option[] = [
+  { id: "build-product", label: "Build a technology product / app" },
+  { id: "idea-to-prototype", label: "Turn an idea into a working prototype" },
+  { id: "solve-problem", label: "Solve an operational / business problem" },
+  { id: "automate-process", label: "Automate an existing process" },
+  { id: "explore-ai", label: "Explore an AI / technology solution" },
+  {
+    id: "build-ai-agent",
+    label: "Build an AI agent to handle tasks autonomously",
+  },
+  { id: "validate-idea", label: "Validate an idea before investing" },
+  {
+    id: "not-sure",
+    label: "I'm not sure yet – help me identify the right solution",
+  },
+];
+
+export const HEARD_FROM_OPTIONS: readonly Option[] = [
+  { id: "whatsapp", label: "WhatsApp" },
+  { id: "linkedin", label: "LinkedIn" },
+  { id: "google", label: "Google search" },
+  { id: "founder", label: "Another founder told me" },
+  { id: "college", label: "College / alumni network" },
+  { id: "event", label: "Event or meetup" },
+  { id: "other", label: "Other" },
+];
+
+export const RUNNING_FOR_OPTIONS: readonly Option[] = [
+  { id: "just-starting", label: "Just starting" },
+  { id: "under-1-year", label: "Less than 1 year" },
+  { id: "1-3-years", label: "1–3 years" },
+  { id: "3-plus-years", label: "3+ years" },
+];
+
+export const TEAM_SIZE_OPTIONS: readonly Option[] = [
+  { id: "just-me", label: "Just me" },
+  { id: "2-10", label: "2–10" },
+  { id: "11-50", label: "11–50" },
+  { id: "50-plus", label: "50+" },
+];
+
+export const BLOCKER_OPTIONS: readonly Option[] = [
+  { id: "no-time", label: "No time" },
+  { id: "no-tech-person", label: "No tech person" },
+  { id: "too-costly", label: "Too costly" },
+  { id: "unsure-works", label: "Not sure it will work" },
+  { id: "other", label: "Other" },
+];
+
+export const HELP_NEEDED_OPTIONS: readonly Option[] = [
+  { id: "customer-app", label: "An app for my customers" },
+  { id: "staff-tool", label: "A tool for my staff" },
+  { id: "whatsapp-reminders", label: "Automatic WhatsApp reminders" },
+  { id: "simple-reports", label: "Simple reports" },
+  { id: "not-sure", label: "Not sure yet" },
+  { id: "other", label: "Other" },
+];
+
+export const TIMELINE_OPTIONS: readonly Option[] = [
+  { id: "immediately", label: "Immediately" },
+  { id: "within-month", label: "Within a month" },
+  { id: "1-3-months", label: "In 1–3 months" },
+  { id: "exploring", label: "Just exploring" },
+];
+
+export function optionLabel(options: readonly Option[], id: string) {
+  return options.find((option) => option.id === id)?.label ?? id;
+}
+
+export type SignupForm = {
+  name: string;
+  company: string;
+  role: string;
+  phone: string;
+  persona: string;
+  goal: string;
+  heardFrom: string;
+  heardFromOther: string;
+  businessType: string;
+  runningFor: string;
+  teamSize: string;
+  problem: string;
+  blocker: string;
+  helpNeeded: string[];
+  helpNeededOther: string;
+  timeline: string;
+};
+
+export type SignupErrors = Partial<Record<keyof SignupForm, string>>;
+
+export const EMPTY_SIGNUP: SignupForm = {
+  name: "",
+  company: "",
+  role: "",
+  phone: "",
+  persona: "",
+  goal: "",
+  heardFrom: "",
+  heardFromOther: "",
+  businessType: "",
+  runningFor: "",
+  teamSize: "",
+  problem: "",
+  blocker: "",
+  helpNeeded: [],
+  helpNeededOther: "",
+  timeline: "",
+};
+
+/** Returns the number as +<country><number>, or null when it is not usable. */
+export function normalizePhone(value: string) {
+  const raw = value.trim();
+  if (!/^\+?[\d\s().-]+$/.test(raw)) return null;
+  const digits = raw.replace(/\D/g, "");
+
+  if (raw.startsWith("+") && !digits.startsWith("91")) {
+    return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+  }
+  const local = digits.replace(/^(?:91|0)(?=\d{10}$)/, "");
+  return /^[6-9]\d{9}$/.test(local) ? `+91${local}` : null;
+}
+
+function textError(
+  value: string,
+  { min, max, pattern, message }: {
+    min: number;
+    max: number;
+    pattern?: RegExp;
+    message: string;
+  }
+) {
+  const text = value.trim();
+  if (text.length > max) return `Keep this under ${max} characters.`;
+  if (text.length < min || (pattern && !pattern.test(text))) return message;
+  return undefined;
+}
+
+/** Drops fields without an error. Key order is the on-screen order. */
+function onlyErrors(errors: SignupErrors): SignupErrors {
+  return Object.fromEntries(
+    Object.entries(errors).filter(([, message]) => message)
+  );
+}
+
+export function validateStepOne(form: SignupForm): SignupErrors {
+  return onlyErrors({
+    name: textError(form.name, {
+      min: 2,
+      max: 160,
+      pattern: /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u,
+      message: "Enter your name using letters only.",
+    }),
+    company: textError(form.company, {
+      min: 2,
+      max: 200,
+      pattern: /[\p{L}\p{N}]/u,
+      message: "Enter your business name.",
+    }),
+    role: textError(form.role, {
+      min: 2,
+      max: 120,
+      pattern: /\p{L}/u,
+      message: "Enter your role, e.g. Owner.",
+    }),
+    phone: normalizePhone(form.phone)
+      ? undefined
+      : "Enter a valid 10-digit WhatsApp number.",
+    persona: form.persona ? undefined : "Choose what describes you best.",
+    goal: form.goal ? undefined : "Choose what you want to do.",
+    heardFromOther:
+      form.heardFrom === "other"
+        ? textError(form.heardFromOther, {
+            min: 2,
+            max: 160,
+            message: "Tell us where you heard about us.",
+          })
+        : undefined,
+  });
+}
+
+export function validateStepTwo(form: SignupForm): SignupErrors {
+  return onlyErrors({
+    businessType: textError(form.businessType, {
+      min: 2,
+      max: 160,
+      pattern: /\p{L}/u,
+      message: "Enter the kind of business, e.g. School.",
+    }),
+    runningFor: form.runningFor
+      ? undefined
+      : "Choose how long it has been running.",
+    teamSize: form.teamSize ? undefined : "Choose how many people work there.",
+    problem: textError(form.problem, {
+      min: 15,
+      max: 2000,
+      pattern: /\p{L}/u,
+      message: "Describe the problem in a sentence or two.",
+    }),
+    blocker: form.blocker ? undefined : "Choose what's stopping you today.",
+    helpNeededOther: form.helpNeeded.includes("other")
+      ? textError(form.helpNeededOther, {
+          min: 2,
+          max: 255,
+          message: "Describe what you need.",
+        })
+      : undefined,
+    timeline: form.timeline
+      ? undefined
+      : "Choose how soon you want this solved.",
+  });
+}
+
+/** Long problems would make the wa.me link too long; the full text is saved. */
+function shorten(value: string, max = 400) {
+  const text = value.trim();
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+/**
+ * Pre-filled when the founder lands in WhatsApp after step 2. A wa.me link can
+ * only draft a message from the visitor, so this is in the founder's voice.
+ */
+export function buildFounderMessage(form: SignupForm) {
+  return [
+    `Hi ImReady 👋 I'm ${form.name.trim()}, ${form.role.trim()} at ${form.company.trim()}. I've just shared my problem with you:`,
+    "",
+    shorten(form.problem),
+    "",
+    `*To reserve my spot: ${SITE.reservationFee}*`,
+    "This is a *reservation deposit, not a purchase.*",
+    "",
+    "• I'll see up to *3 working demos*, each a first, simple version of the solution.",
+    "• *Full refund* if no working demo is delivered, within 7 days to the same UPI ID.",
+    "• Nothing more to pay unless I want one demo turned into a *complete, ready-to-use tool*. That's a separate quote, usually *₹10,000–15,000*, covering the build and the team's time.",
+    "",
+    `Pay to: *${SITE.upiPayeeName}*`,
+    `UPI ID: ${SITE.upiId}`,
+    "",
+    "Once you confirm it's a fit, I'll pay and reply here with my *UPI reference (UTR)* or a *payment screenshot*.",
+  ].join("\n");
+}
+
+/** Sent by the team from the client page once they decide the problem fits. */
+export function buildReservationMessage(name: string) {
+  const firstName = name.trim().split(/\s+/)[0];
+  return [
+    `Hi ${firstName} 👋 Thanks for sharing your problem. Good news: it's a fit for ImReady.`,
+    "",
+    `*To reserve your spot: ${SITE.reservationFee}*`,
+    "This is a *reservation deposit, not a purchase.*",
+    "",
+    "• You'll see up to *3 working demos*, each a first, simple version of the solution.",
+    "• *Full refund* if no working demo is delivered, within 7 days to the same UPI ID.",
+    "• Nothing more to pay unless you want one demo turned into a *complete, ready-to-use tool*. That's a separate quote, usually *₹10,000–15,000*, covering the build and the team's time.",
+    "",
+    `Pay to: *${SITE.upiPayeeName}*`,
+    `UPI ID: ${SITE.upiId}`,
+    "",
+    "After paying, just reply here with your *UPI reference (UTR)* or a *payment screenshot*. We'll confirm within 24 hours, introduce your teams, and send your first update within 7 days.",
+  ].join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Labels for submissions saved by the earlier pay-first form.
+// ---------------------------------------------------------------------------
+
+export const LEGACY_INVOLVEMENT: readonly Option[] = [
   { id: "students", label: "Students do it fully" },
   { id: "share", label: "I'll share inputs, students figure out the rest" },
   { id: "skip", label: "Skip, students shouldn't focus on this" },
-] as const;
+];
 
-export const EFFORT_OPTIONS = [
+export const LEGACY_EFFORT: readonly Option[] = [
   { id: "light", label: "Light" },
   { id: "moderate", label: "Moderate" },
   { id: "deep", label: "Deep" },
-] as const;
+];
 
-export type InvolvementId = (typeof INVOLVEMENT_OPTIONS)[number]["id"];
-export type EffortId = (typeof EFFORT_OPTIONS)[number]["id"];
+export const LEGACY_PHASES: readonly Option[] = [
+  { id: "reality", label: "Understand the problem" },
+  { id: "engage", label: "User research" },
+  { id: "analyze", label: "Analyze & plan" },
+  { id: "do", label: "Build" },
+  { id: "proof", label: "Proof & handover" },
+];
 
-export const READY_PHASES = [
-  {
-    id: "reality",
-    name: "Understand the problem",
-    detail: "What is actually going on, and who it affects",
-    involvement: "share" as InvolvementId,
-    effort: "moderate" as EffortId,
-  },
-  {
-    id: "engage",
-    name: "User research",
-    detail: "Talk to the people who have the problem",
-    involvement: "share" as InvolvementId,
-    effort: "moderate" as EffortId,
-  },
-  {
-    id: "analyze",
-    name: "Analyze & plan",
-    detail: "Research, options, and what is worth building",
-    involvement: "students" as InvolvementId,
-    effort: "moderate" as EffortId,
-  },
-  {
-    id: "do",
-    name: "Build",
-    detail: "Make the working demo",
-    involvement: "students" as InvolvementId,
-    effort: "deep" as EffortId,
-  },
-  {
-    id: "proof",
-    name: "Proof & handover",
-    detail: "Show the results and hand the demo over",
-    involvement: "students" as InvolvementId,
-    effort: "moderate" as EffortId,
-  },
-] as const;
+export const LEGACY_IDEA_STAGES: readonly Option[] = [
+  { id: "rough", label: "Rough idea" },
+  { id: "defined", label: "Defined problem" },
+];
 
-export const PROJECT_TYPE_GROUPS = [
-  {
-    id: "build-new",
-    label: "Build something new",
-    options: [
-      {
-        id: "mvp",
-        label: "Raw idea to working product / MVP (web or mobile)",
-      },
-      {
-        id: "ui-prototype",
-        label: "UI/UX design or clickable prototype",
-      },
-      {
-        id: "web-store",
-        label:
-          "Website, portfolio, landing page or online store, incl. hosting",
-      },
-    ],
-  },
-  {
-    id: "ai-data",
-    label: "AI & data",
-    options: [
-      {
-        id: "ai-agent",
-        label:
-          "AI feature, AI agent or chatbot (new, or take an existing AI build to production)",
-      },
-      {
-        id: "data-tools",
-        label: "Data tools: annotation, cleaning, scraping or migration",
-      },
-      {
-        id: "dashboards",
-        label: "Dashboards, analytics, or automated reports & documents",
-      },
-    ],
-  },
-  {
-    id: "run-business",
-    label: "Run the business better",
-    options: [
-      {
-        id: "workflow",
-        label:
-          "Workflow automation & tool integrations (WhatsApp, email, sheets, CRM, APIs)",
-      },
-      {
-        id: "internal-tool",
-        label: "Internal tool, admin panel or spreadsheet-to-app",
-      },
-    ],
-  },
-  {
-    id: "improve-existing",
-    label: "Improve what exists",
-    options: [
-      {
-        id: "improve-product",
-        label:
-          "Add features, testing/QA automation or cloud setup for an existing product",
-      },
-      {
-        id: "validate-idea",
-        label: "Validate an idea before building (user research, market check)",
-      },
-    ],
-  },
-] as const;
-
-export const PROJECT_TYPE_OTHER = "other" as const;
-
-export const BLOCKERS = [
-  { id: "no-time", label: "No time" },
+export const LEGACY_BLOCKERS: readonly Option[] = [
   { id: "no-tech-team", label: "No tech team" },
   { id: "no-agency-budget", label: "No budget for an agency" },
   { id: "unsure-idea", label: "Unsure if the idea works" },
   { id: "tried-failed", label: "Tried before and failed" },
+];
+
+export const LEGACY_PROJECT_TYPES: readonly Option[] = [
+  { id: "mvp", label: "Raw idea to working product / MVP (web or mobile)" },
+  { id: "ui-prototype", label: "UI/UX design or clickable prototype" },
+  {
+    id: "web-store",
+    label: "Website, portfolio, landing page or online store, incl. hosting",
+  },
+  {
+    id: "ai-agent",
+    label:
+      "AI feature, AI agent or chatbot (new, or take an existing AI build to production)",
+  },
+  {
+    id: "data-tools",
+    label: "Data tools: annotation, cleaning, scraping or migration",
+  },
+  {
+    id: "dashboards",
+    label: "Dashboards, analytics, or automated reports & documents",
+  },
+  {
+    id: "workflow",
+    label:
+      "Workflow automation & tool integrations (WhatsApp, email, sheets, CRM, APIs)",
+  },
+  {
+    id: "internal-tool",
+    label: "Internal tool, admin panel or spreadsheet-to-app",
+  },
+  {
+    id: "improve-product",
+    label:
+      "Add features, testing/QA automation or cloud setup for an existing product",
+  },
+  {
+    id: "validate-idea",
+    label: "Validate an idea before building (user research, market check)",
+  },
   { id: "other", label: "Other" },
-] as const;
-
-export type PhaseState = {
-  involvement: InvolvementId;
-  effort: EffortId;
-};
-
-export type ShareProblemFormState = {
-  name: string;
-  company: string;
-  email: string;
-  phone: string;
-  paymentReference: string;
-  problem: string;
-  ideaStage: "" | "rough" | "defined";
-  projectTypes: string[];
-  projectTypeOther: string;
-  blocker: string;
-  blockerOther: string;
-  phases: Record<string, PhaseState>;
-};
-
-export function emptyShareProblemForm(): ShareProblemFormState {
-  const phases: Record<string, PhaseState> = {};
-  for (const phase of READY_PHASES) {
-    phases[phase.id] = {
-      involvement: phase.involvement,
-      effort: phase.effort,
-    };
-  }
-  return {
-    name: "",
-    company: "",
-    email: "",
-    phone: "",
-    paymentReference: "",
-    problem: "",
-    ideaStage: "",
-    projectTypes: [],
-    projectTypeOther: "",
-    blocker: "",
-    blockerOther: "",
-    phases,
-  };
-}
-
-export type ShareProblemErrors = Partial<
-  Record<keyof ShareProblemFormState, string>
->;
-
-export function validateShareProblem(
-  form: ShareProblemFormState
-): ShareProblemErrors {
-  const errors: ShareProblemErrors = {};
-
-  if (form.name.trim().length < 2) errors.name = "Enter your name.";
-  if (form.company.trim().length < 2) {
-    errors.company = "Enter your company or studio.";
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-    errors.email = "Enter a valid email address.";
-  }
-
-  const phoneDigits = form.phone.replace(/\D/g, "");
-  if (phoneDigits.length < 8 || phoneDigits.length > 15) {
-    errors.phone = "Enter a phone or WhatsApp number.";
-  }
-
-  const utr = form.paymentReference.trim();
-  if (utr.length < 4) {
-    errors.paymentReference = "Enter the UPI transaction ID (UTR).";
-  } else if (utr.length > 64 || !/^[\w ./_-]+$/.test(utr)) {
-    errors.paymentReference =
-      "Use the ID from your UPI app, up to 64 characters.";
-  }
-
-  const problem = form.problem.trim();
-  if (problem.length < 15) {
-    errors.problem = "Describe the problem in a sentence or two.";
-  } else if (problem.length > 5000) {
-    errors.problem =
-      "Please keep this under 5,000 characters. The kickoff is the place for the full brief.";
-  }
-
-  if (form.ideaStage !== "rough" && form.ideaStage !== "defined") {
-    errors.ideaStage =
-      "Say whether this is a rough idea or a defined problem.";
-  }
-
-  if (form.projectTypes.length === 0) {
-    errors.projectTypes = "Choose at least one project type.";
-  }
-  if (
-    form.projectTypes.includes(PROJECT_TYPE_OTHER) &&
-    form.projectTypeOther.trim().length < 2
-  ) {
-    errors.projectTypeOther = "Tell us the other project type.";
-  }
-
-  if (!form.blocker) {
-    errors.blocker = "Choose the biggest blocker today.";
-  }
-  if (form.blocker === "other" && form.blockerOther.trim().length < 2) {
-    errors.blockerOther = "Tell us the blocker.";
-  }
-
-  return errors;
-}
-
-function projectTypeLabel(id: string) {
-  if (id === PROJECT_TYPE_OTHER) return "Other";
-  for (const group of PROJECT_TYPE_GROUPS) {
-    const found = group.options.find((option) => option.id === id);
-    if (found) return found.label;
-  }
-  return id;
-}
-
-function blockerLabel(id: string) {
-  return BLOCKERS.find((item) => item.id === id)?.label ?? id;
-}
-
-function involvementLabel(id: InvolvementId) {
-  return INVOLVEMENT_OPTIONS.find((item) => item.id === id)?.label ?? id;
-}
-
-function effortLabel(id: EffortId) {
-  return EFFORT_OPTIONS.find((item) => item.id === id)?.label ?? id;
-}
-
-export function buildShareProblemMessage(form: ShareProblemFormState) {
-  const types = form.projectTypes
-    .filter((id) => id !== PROJECT_TYPE_OTHER)
-    .map(projectTypeLabel);
-  const other = form.projectTypes.includes(PROJECT_TYPE_OTHER)
-    ? form.projectTypeOther.trim()
-    : "";
-
-  return [
-    "ImReady — problem shared after paying the reservation fee",
-    "",
-    `Name: ${form.name.trim()}`,
-    `Company: ${form.company.trim()}`,
-    `Email: ${form.email.trim()}`,
-    `Phone / WhatsApp: ${form.phone.trim()}`,
-    `UPI transaction ID (UTR): ${form.paymentReference.trim()}`,
-    `Rough idea or defined problem: ${
-      form.ideaStage === "rough"
-        ? "Rough idea"
-        : form.ideaStage === "defined"
-          ? "Defined problem"
-          : ""
-    }`,
-    `Biggest blocker today: ${blockerLabel(form.blocker)}${
-      form.blocker === "other" ? ` — ${form.blockerOther.trim()}` : ""
-    }`,
-    "",
-    "Project types:",
-    ...types.map((label) => `- ${label}`),
-    ...(other ? [`- Other: ${other}`] : []),
-    "",
-    "How you want the teams to work:",
-    ...READY_PHASES.map((phase) => {
-      const state = form.phases[phase.id];
-      const effort =
-        state.involvement === "skip"
-          ? ""
-          : `. Effort: ${effortLabel(state.effort)}`;
-      return `- ${phase.name}: ${involvementLabel(state.involvement)}${effort}`;
-    }),
-    "",
-    "Problem:",
-    form.problem.trim(),
-  ].join("\n");
-}
+];

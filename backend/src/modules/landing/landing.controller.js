@@ -2,10 +2,23 @@
 
 const landingService = require('@modules/landing/landing.service');
 
-async function createShareProblem(req, res, next) {
+async function saveInterest(req, res, next) {
   try {
-    const result = await landingService.createShareProblem(req.body);
+    const result = await landingService.saveInterest(req.body);
     return res.status(201).json({
+      success: true,
+      message: 'Interest saved',
+      data: result,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function saveDetails(req, res, next) {
+  try {
+    const result = await landingService.saveDetails(req.params.uuid, req.body);
+    return res.status(200).json({
       success: true,
       message: 'Problem shared',
       data: result,
@@ -41,7 +54,8 @@ async function getShareProblem(req, res, next) {
 }
 
 module.exports = {
-  createShareProblem,
+  saveInterest,
+  saveDetails,
   listShareProblems,
   getShareProblem,
 };
