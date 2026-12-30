@@ -231,15 +231,43 @@ function shorten(value: string, max = 400) {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
+/** "Other" shows what they typed instead of the word Other. */
+function withOther(options: readonly Option[], id: string, other: string) {
+  const typed = other.trim();
+  return id === "other" && typed ? typed : optionLabel(options, id);
+}
+
 /**
- * Pre-filled when the founder lands in WhatsApp after step 2. A wa.me link can
- * only draft a message from the visitor, so this is in the founder's voice.
+ * Pre-filled when the founder lands in WhatsApp after step 2: every answer
+ * from both steps, then the payment details. A wa.me link can only draft a
+ * message from the visitor, so this is in the founder's voice.
  */
 export function buildFounderMessage(form: SignupForm) {
+  const heard = form.heardFrom
+    ? withOther(HEARD_FROM_OPTIONS, form.heardFrom, form.heardFromOther)
+    : "";
+  const help = form.helpNeeded.map((id) =>
+    withOther(HELP_NEEDED_OPTIONS, id, form.helpNeededOther)
+  );
+
   return [
-    `Hi ImReady 👋 I'm ${form.name.trim()}, ${form.role.trim()} at ${form.company.trim()}. I've just shared my problem with you:`,
+    "Hi ImReady 👋 I've just filled in the form.",
     "",
-    shorten(form.problem),
+    `*Name:* ${form.name.trim()}`,
+    `*Business:* ${form.company.trim()}`,
+    `*Role:* ${form.role.trim()}`,
+    `*WhatsApp:* ${normalizePhone(form.phone) ?? form.phone.trim()}`,
+    `*I'm a:* ${optionLabel(PERSONA_OPTIONS, form.persona)}`,
+    `*I want to:* ${optionLabel(GOAL_OPTIONS, form.goal)}`,
+    ...(heard ? [`*Heard about ImReady:* ${heard}`] : []),
+    "",
+    `*Kind of business:* ${form.businessType.trim()}`,
+    `*Running for:* ${optionLabel(RUNNING_FOR_OPTIONS, form.runningFor)}`,
+    `*People:* ${optionLabel(TEAM_SIZE_OPTIONS, form.teamSize)}`,
+    `*Problem:* ${shorten(form.problem)}`,
+    `*What's stopping me:* ${optionLabel(BLOCKER_OPTIONS, form.blocker)}`,
+    ...(help.length ? [`*Would help most:* ${help.join(", ")}`] : []),
+    `*Need it:* ${optionLabel(TIMELINE_OPTIONS, form.timeline)}`,
     "",
     `*To reserve my spot: ${SITE.reservationFee}*`,
     "This is a *reservation deposit, not a purchase.*",

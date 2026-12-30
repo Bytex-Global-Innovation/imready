@@ -21,7 +21,7 @@ import {
   type SignupForm,
 } from "@/constants/share-problem";
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2;
 
 const SAVE_FAILED =
   "We couldn't save this just now. Check your connection and try again.";
@@ -156,7 +156,6 @@ export default function ShareProblemForm({ onExit }: { onExit: () => void }) {
         helpNeededOther: form.helpNeededOther,
         timeline: form.timeline,
       });
-      setStep(3);
       // Same-tab navigation: a new tab opened after a request gets blocked.
       const href = whatsappUrl(buildFounderMessage(form));
       if (href) window.location.assign(href);
@@ -166,7 +165,7 @@ export default function ShareProblemForm({ onExit }: { onExit: () => void }) {
     setErrors({});
     setFormError("");
     if (step === 1) onExit();
-    else setStep(step === 2 ? 1 : 2);
+    else setStep(1);
   }
 
   const textProps = (key: keyof SignupForm) => ({
@@ -207,11 +206,7 @@ export default function ShareProblemForm({ onExit }: { onExit: () => void }) {
             <span className="text-[var(--landing-primary)]">Im</span>Ready
           </p>
           <p className="rounded-full bg-[#e6edfa] px-3 py-1 text-xs font-bold tracking-wide text-[var(--landing-primary)] uppercase">
-            {step === 1
-              ? "Step 1 of 3 · Free"
-              : step === 2
-                ? "Step 2 of 3"
-                : "Step 3 of 3 · On WhatsApp"}
+            {step === 1 ? "Step 1 of 3 · Free" : "Step 2 of 3"}
           </p>
         </div>
 
@@ -222,9 +217,7 @@ export default function ShareProblemForm({ onExit }: { onExit: () => void }) {
         >
           {step === 1
             ? "Get up to 3 working demos of your idea"
-            : step === 2
-              ? "Tell us a bit more"
-              : "Your problem is saved"}
+            : "Tell us a bit more"}
         </h1>
 
         {step === 1 ? (
@@ -468,22 +461,6 @@ export default function ShareProblemForm({ onExit }: { onExit: () => void }) {
             </div>
             <Contact lead="Need help?" />
           </form>
-        ) : null}
-
-        {step === 3 ? (
-          <div className="mt-2 space-y-4">
-            <p className="text-base leading-relaxed text-[var(--landing-muted)]">
-              WhatsApp is opening with your message ready. Press send there to
-              finish. If nothing opened, use the button below.
-            </p>
-            <a
-              href={whatsappUrl(buildFounderMessage(form)) ?? undefined}
-              className={primaryButtonClass}
-            >
-              Open WhatsApp
-            </a>
-            <Contact lead="Need help?" />
-          </div>
         ) : null}
       </div>
     </div>
