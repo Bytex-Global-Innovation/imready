@@ -22,6 +22,7 @@ import {
   contactEmail,
   whatsappUrl,
 } from "@/constants/founder-landing";
+import LandingCaseStudies from "@/components/landing/landing-case-studies";
 import LandingFaq from "@/components/landing/landing-faq";
 import LandingHeader from "@/components/landing/landing-header";
 import ReserveCta from "@/components/landing/reserve-cta";
@@ -302,6 +303,8 @@ export default function FounderLandingPage() {
             </div>
           </div>
         </section>
+
+        <LandingCaseStudies />
 
         {/* Fit */}
         <section

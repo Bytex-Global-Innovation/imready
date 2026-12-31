@@ -83,9 +83,48 @@ export function paymentPageUrl() {
 export const NAV_LINKS = [
   { href: "#why", label: "Why" },
   { href: "#how", label: "How it works" },
+  { href: "#work", label: "Work" },
   { href: "#fit", label: "Who it's for" },
   { href: "#pricing", label: "Pricing" },
   { href: "#faq", label: "Questions" },
+] as const;
+
+export const CASE_STUDIES = [
+  {
+    name: "GetMyRefund.in",
+    title: "Agentic AI Automation",
+    body: "From client discovery to refund recovery, ImReady helped GetMyRefund.in deploy AI agents to automate complex, time-consuming legal workflows — reducing manual effort, improving operational efficiency and enabling better client experiences.",
+    solution: "Multi-agent workflow automation",
+    media: {
+      kind: "image" as const,
+      src: "/getmyrefund.png",
+      alt: "GetMyRefund.in agent dashboard showing AI agents handling refund recovery",
+    },
+  },
+  {
+    name: "Aurashie",
+    title: "E-Commerce Website & Shopping Experience",
+    body: "From product discovery to purchase, ImReady helped Aurashie showcase its lifestyle and home essentials through an engaging e-commerce experience — making it easier for customers to explore product collections, discover bestsellers, browse seasonal offers and shop effortlessly.",
+    solution:
+      "E-commerce website development with product catalogues, category-based browsing and seamless shopping experience.",
+    media: {
+      kind: "image" as const,
+      src: "/Aurashie.png",
+      alt: "Aurashie e-commerce homepage with product collections and shopping navigation",
+    },
+  },
+  {
+    name: "IndiaAnnotate",
+    title: "AI-Powered Crowdsourced Data Annotation Platform",
+    body: "From data collection to structured annotations, IndiaAnnotate addresses the shortage of high-quality, region-specific datasets by enabling collaborative annotation of Indian audio and images — supporting diverse languages, accents and cultural contexts while making datasets more accessible for AI and machine learning applications.",
+    solution:
+      "Crowdsourced data annotation platform with image bounding boxes, audio waveform annotation, quality assurance and structured JSON dataset exports.",
+    media: {
+      kind: "video" as const,
+      src: "/indiaannotate.mp4",
+      alt: "IndiaAnnotate platform walkthrough",
+    },
+  },
 ] as const;
 
 export const HERO = {
