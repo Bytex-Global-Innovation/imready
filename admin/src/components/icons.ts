@@ -5,6 +5,7 @@
 export {
   Bell,
   Building2,
+  ChartColumn,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,

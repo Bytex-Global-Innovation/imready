@@ -14,17 +14,17 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ImReady — A working demo of your problem in 2–3 weeks",
+  title: "ImReady — Turn your business problem into a working technology solution",
   description:
-    "Up to three student teams each ship a working demo of one problem in 2–3 weeks. For founders.",
+    "Get a team of talented students to research, design, validate and build your solution.",
   robots: { index: true, follow: true },
   openGraph: {
     siteName: "ImReady",
     locale: "en_IN",
     type: "website",
-    title: "ImReady — A working demo of your problem in 2–3 weeks",
+    title: "ImReady — Turn your business problem into a working technology solution",
     description:
-      "Up to three student teams each ship a working demo of one problem in 2–3 weeks.",
+      "Get a team of talented students to research, design, validate and build your solution.",
   },
 };
 

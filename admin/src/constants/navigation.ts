@@ -7,7 +7,9 @@ import {
   Mail,
   Bell,
   Tags,
+  ChartColumn,
   ClipboardCheck,
+  ClipboardList,
   Target,
   Layers,
   LayoutGrid,
@@ -29,6 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Overview",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Analytics", href: "/analytics", icon: ChartColumn },
     ],
   },
   {
@@ -36,6 +39,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Students", href: "/students", icon: Users },
       { label: "Clients", href: "/clients", icon: Building2 },
+      { label: "New Clients", href: "/new-clients", icon: ClipboardList },
       { label: "Projects", href: "/projects", icon: FolderKanban },
       { label: "Applications", href: "/applications", icon: Mail },
       { label: "Stage 2 Reviews", href: "/project-reviews", icon: ClipboardCheck },

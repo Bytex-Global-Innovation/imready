@@ -11,9 +11,9 @@ export default function LandingFaq() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="border-t border-[var(--landing-border)] py-14 sm:py-20"
+      className="border-t border-[var(--landing-border)] py-14 sm:py-16"
     >
-      <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <p className="text-xs font-semibold tracking-[0.16em] text-[var(--landing-primary)] uppercase">
           Questions
         </p>
@@ -35,7 +35,7 @@ export default function LandingFaq() {
                 <button
                   type="button"
                   aria-expanded={open}
-                  className="flex w-full items-start justify-between gap-4 py-4 text-left text-base font-semibold text-[var(--landing-foreground)] transition-colors hover:text-[var(--landing-primary)]"
+                  className="flex w-full cursor-pointer items-start justify-between gap-4 py-4 text-left text-base font-semibold text-[var(--landing-foreground)] transition-colors hover:text-[var(--landing-primary)]"
                   onClick={() => setOpenIndex(open ? null : index)}
                 >
                   <span>{item.question}</span>

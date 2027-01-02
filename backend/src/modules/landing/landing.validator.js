@@ -149,6 +149,65 @@ const detailsSchema = Joi.object({
   timeline: choice(TIMELINES, 'Choose how soon you want this solved.'),
 }).unknown(false);
 
+// Mirrors SOLUTION_TYPES and validateLaunchRequest in admin/src/constants/founder-landing.ts.
+const SOLUTION_TYPES = [
+  'Website',
+  'Web app / internal tool',
+  'Mobile app',
+  'AI tool',
+  'Automation',
+  'Data analysis / dashboard',
+  'Not sure yet',
+];
+
+const launchRequestSchema = Joi.object({
+  problem: text({
+    min: 15,
+    max: 1000,
+    pattern: /\p{L}/u,
+    message: 'Describe the problem in a sentence or two.',
+  }),
+  name: text({
+    min: 2,
+    max: 120,
+    pattern: /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u,
+    message: 'Enter your name using letters only.',
+  }),
+  phone: Joi.string()
+    .trim()
+    .pattern(/^[6-9]\d{9}$/)
+    .required()
+    .custom((value) => `+91${value}`)
+    .messages({ '*': 'Enter a 10-digit mobile number starting with 6, 7, 8 or 9.' }),
+  company: text({
+    min: 2,
+    max: 200,
+    pattern: /[\p{L}\p{N}]/u,
+    message: 'Enter your organisation name.',
+  }),
+  solutionType: choice(SOLUTION_TYPES, 'Choose a type of solution.'),
+}).unknown(false);
+
+// Mirrors ClickTarget in admin/src/components/landing/landing-analytics.ts.
+const CLICK_PLACEMENTS = {
+  launch: ['header'],
+  whatsapp: ['header', 'mobile-menu', 'final-cta', 'footer'],
+};
+
+const clickSchema = Joi.object({
+  event: choice(Object.keys(CLICK_PLACEMENTS), 'Unknown event.'),
+  placement: Joi.string()
+    .required()
+    .when('event', {
+      switch: Object.entries(CLICK_PLACEMENTS).map(([event, placements]) => ({
+        is: event,
+        then: Joi.valid(...placements),
+      })),
+    })
+    .messages({ '*': 'Unknown placement.' }),
+  visitorId: Joi.string().guid().required(),
+}).unknown(false);
+
 /** 400s carry `errors` keyed by field so the form can mark the right inputs. */
 function validateBody(schema) {
   return (req, res, next) => {
@@ -175,5 +234,8 @@ function validateBody(schema) {
 module.exports = {
   interestSchema,
   detailsSchema,
+  launchRequestSchema,
+  CLICK_PLACEMENTS,
+  clickSchema,
   validateBody,
 };

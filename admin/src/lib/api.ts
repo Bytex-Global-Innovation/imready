@@ -1896,3 +1896,119 @@ export const clientsApi = {
     return request<ClientSubmission>(`/admin/landing/clients/${id}`);
   },
 };
+
+/** A submission from the landing hero's "Launch your industry project" form. */
+export interface LaunchRequestSubmission {
+  id: string;
+  uuid: string;
+  name: string;
+  phone: string;
+  company: string;
+  solutionType: string;
+  problem: string;
+  createdAt: string;
+  submittedAtLabel: string;
+}
+
+export interface LaunchRequestsResponse {
+  clients: LaunchRequestSubmission[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  total: number;
+}
+
+export interface AnalyticsCount {
+  total: number;
+  users: number;
+}
+
+export interface AnalyticsClicks extends AnalyticsCount {
+  placements: (AnalyticsCount & { placement: string })[];
+}
+
+interface AnalyticsRepeat {
+  total: number;
+  firstAtLabel: string;
+  lastAtLabel: string;
+}
+
+export interface LandingAnalytics {
+  days: number;
+  /** Repeat activity; `items` holds only the most repeated entries. */
+  repeats: {
+    forms: {
+      users: number;
+      items: (AnalyticsRepeat & { phone: string; name: string; company: string })[];
+    };
+    clicks: {
+      users: number;
+      groups: number;
+      items: (AnalyticsRepeat & { visitor: string; event: "launch" | "whatsapp" })[];
+    };
+  };
+  forms: AnalyticsCount;
+  clicks: { launch: AnalyticsClicks; whatsapp: AnalyticsClicks };
+  solutionTypes: { solutionType: string; total: number }[];
+  trend: { date: string; forms: number; launch: number; whatsapp: number }[];
+}
+
+export const analyticsApi = {
+  /** `days` of 0 covers all time. */
+  get: async (days = 0): Promise<LandingAnalytics> => {
+    if (USE_MOCK) {
+      await delay(400);
+      const none = { total: 0, users: 0, placements: [] };
+      return {
+        days,
+        forms: { total: 0, users: 0 },
+        clicks: { launch: none, whatsapp: none },
+        repeats: {
+          forms: { users: 0, items: [] },
+          clicks: { users: 0, groups: 0, items: [] },
+        },
+        solutionTypes: [],
+        trend: [],
+      };
+    }
+    return request<LandingAnalytics>(`/admin/landing/analytics?days=${days}`);
+  },
+};
+
+export const launchRequestsApi = {
+  remove: async (id: string): Promise<{ id: string; deleted: boolean }> => {
+    if (USE_MOCK) {
+      await delay(300);
+      return { id, deleted: true };
+    }
+    return request<{ id: string; deleted: boolean }>(
+      `/admin/landing/launch-requests/${id}`,
+      { method: "DELETE" },
+    );
+  },
+
+
+  list: async (
+    page = 1,
+    options: { search?: string; pageSize?: number } = {},
+  ): Promise<LaunchRequestsResponse> => {
+    if (USE_MOCK) {
+      await delay(400);
+      return {
+        clients: [],
+        page: 1,
+        pageSize: options.pageSize ?? 10,
+        totalPages: 1,
+        total: 0,
+      };
+    }
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(options.pageSize ?? 10),
+    });
+    if (options.search?.trim()) params.set("search", options.search.trim());
+    return request<LaunchRequestsResponse>(
+      `/admin/landing/launch-requests?${params.toString()}`,
+    );
+  },
+};

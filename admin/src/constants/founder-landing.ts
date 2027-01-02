@@ -3,7 +3,9 @@ export const SITE = {
   linkedIn: "https://www.linkedin.com/company/imready-in/",
   tagline: "A working demo of your problem in 2–3 weeks",
   description:
-    "Up to three student teams each ship a working demo of one problem in 2–3 weeks. For founders.",
+    "Get a team of talented students to research, design, validate and build your solution.",
+  businessChat:
+    "Hello, I have a business problem I'd like to discuss with ImReady.",
   reservationFee: "₹449",
   reservationAmount: "449",
   batchLabel: "Batch 1: only 10 founder projects",
@@ -16,6 +18,8 @@ export const SITE = {
   upiPayeeName: process.env.NEXT_PUBLIC_LANDING_UPI_NAME || "Navah & Co",
   paymentLink: process.env.NEXT_PUBLIC_LANDING_PAYMENT_LINK || "TODO_PAYMENT_LINK",
   shareProblemHash: "share-problem",
+  /** Turn on to bring back the multi-step signup page at #share-problem. */
+  shareProblemEnabled: false as boolean,
 } as const;
 
 export const REFUND_COPY =
@@ -89,12 +93,27 @@ export const NAV_LINKS = [
   { href: "#faq", label: "Questions" },
 ] as const;
 
+export const BUSINESS_NAV = {
+  forBusiness: [
+    { href: "#benefits", label: "Why ImReady" },
+    { href: "#how", label: "How ImReady Works" },
+    { href: "#work", label: "Work We've Built" },
+  ],
+  resources: [
+    { href: "#faq", label: "Questions" },
+    { href: "#work", label: "Work We've Built" },
+    { href: "#how", label: "How ImReady Works" },
+  ],
+  studentsHref: "https://imready.in/",
+  collegesHref: "https://imready.in/",
+} as const;
+
 export const CASE_STUDIES = [
   {
     name: "GetMyRefund.in",
     title: "Agentic AI Automation",
-    body: "From client discovery to refund recovery, ImReady helped GetMyRefund.in deploy AI agents to automate complex, time-consuming legal workflows — reducing manual effort, improving operational efficiency and enabling better client experiences.",
-    solution: "Multi-agent workflow automation",
+    body: "From client discovery to refund recovery, ImReady helped GetMyRefund.in deploy AI agents to automate complex, time-consuming legal workflows — reducing manual effort and supporting better client experiences.",
+    solution: "Multi-agent workflow automation.",
     media: {
       kind: "image" as const,
       src: "/getmyrefund.png",
@@ -104,9 +123,9 @@ export const CASE_STUDIES = [
   {
     name: "Aurashie",
     title: "E-Commerce Website & Shopping Experience",
-    body: "From product discovery to purchase, ImReady helped Aurashie showcase its lifestyle and home essentials through an engaging e-commerce experience — making it easier for customers to explore product collections, discover bestsellers, browse seasonal offers and shop effortlessly.",
+    body: "From product discovery to purchase, ImReady helped Aurashie showcase lifestyle and home essentials through an engaging online shopping experience, making it easier for customers to explore collections and shop.",
     solution:
-      "E-commerce website development with product catalogues, category-based browsing and seamless shopping experience.",
+      "E-commerce website with product catalogues, category-based browsing and shopping experience.",
     media: {
       kind: "image" as const,
       src: "/Aurashie.png",
@@ -116,13 +135,25 @@ export const CASE_STUDIES = [
   {
     name: "IndiaAnnotate",
     title: "AI-Powered Crowdsourced Data Annotation Platform",
-    body: "From data collection to structured annotations, IndiaAnnotate addresses the shortage of high-quality, region-specific datasets by enabling collaborative annotation of Indian audio and images — supporting diverse languages, accents and cultural contexts while making datasets more accessible for AI and machine learning applications.",
+    body: "IndiaAnnotate addresses the shortage of high-quality, region-specific datasets by enabling collaborative annotation of Indian audio and images, supporting diverse languages, accents and cultural contexts.",
     solution:
-      "Crowdsourced data annotation platform with image bounding boxes, audio waveform annotation, quality assurance and structured JSON dataset exports.",
+      "Image bounding boxes, audio waveform annotation, quality assurance and structured JSON dataset exports.",
     media: {
       kind: "video" as const,
       src: "/indiaannotate.mp4",
       alt: "IndiaAnnotate platform walkthrough",
+    },
+  },
+  {
+    name: "Satav Patil Group",
+    title: "Automated WhatsApp Messaging System",
+    body: "Sending client updates by hand across many WhatsApp groups is slow, repetitive and prone to mistakes. Built for Satav Patil Group, this system takes client data, turns it into ready-to-send messages and delivers each one to the right Client groups, saving the team time and keeping communication consistent.",
+    solution:
+      "WhatsApp automation with data-driven message drafting, automatic group-wise delivery and easy group management.",
+    media: {
+      kind: "image" as const,
+      src: "/whatsapp-automation.jpg",
+      alt: "Diagram comparing manual WhatsApp updates with automated delivery to client groups",
     },
   },
 ] as const;
@@ -134,7 +165,162 @@ export const HERO = {
   note: "Every team is made up of engineering students we screen before they start on your project.",
   refund:
     "Fully refundable if your problem isn't a fit for us, or if no team ships a demo. Non-refundable once demos are delivered.",
+  headline: [
+    "Turn your business",
+    "problem into a working",
+    "technology solution.",
+  ],
+  sub: "Get a team of talented students to research, design,",
+  points: [
+    { title: "Real solutions", detail: "for real problems" },
+    { title: "Multiple approaches", detail: "(1–3 student teams)" },
+    { title: "Working demos", detail: "in 2–3 weeks" },
+  ],
+  formTitle: "Launch your industry project",
+  formSub:
+    "Tell us what you want to solve or build. We'll get in touch to understand your problem.",
+  formNote:
+    "No payment or commitment now. We'll first understand your problem and share a proposed approach.",
 } as const;
+
+export const SOLUTION_TYPES = [
+  "Website",
+  "Web app / internal tool",
+  "Mobile app",
+  "AI tool",
+  "Automation",
+  "Data analysis / dashboard",
+  "Not sure yet",
+] as const;
+
+export const BENEFITS = [
+  { title: "Explore possibilities", detail: "with fresh perspectives" },
+  { title: "Validate with", detail: "real prototypes" },
+  { title: "Get a working demo", detail: "to make a decision" },
+  { title: "Continue and scale", detail: "the solution, if it fits" },
+] as const;
+
+export const BUSINESS_HOW = {
+  title: "How ImReady Works",
+  badge: "From business problem to working demo",
+  steps: [
+    {
+      title: "Share your problem",
+      body: "Tell us what you want to solve or build. There is no charge to start a conversation.",
+    },
+    {
+      title: "Discovery & understanding",
+      body: "We discuss your need, clarify the problem and assess whether it is suitable for an ImReady project.",
+    },
+    {
+      title: "Review our approach",
+      body: "We share the proposed approach, likely deliverables, timeline and project commitment. You decide whether to proceed.",
+    },
+    {
+      title: "Build, review & decide",
+      body: "Once you agree to proceed, student teams research, design, validate and build working demos for your review.",
+    },
+  ],
+  note: "You review the proposed approach before making any project commitment. Further development is scoped and quoted separately, before you decide whether to continue.",
+} as const;
+
+export const NEXT_STEP = {
+  eyebrow: "Start with your problem",
+  title: "Explore the right approach before you commit.",
+  body: "We'll first understand what you need and share how ImReady could approach it. If you're happy with the proposed plan, you can choose to proceed.",
+  points: [
+    "Understand your problem and scope",
+    "Review the proposed approach and deliverables",
+    "See the project commitment before deciding",
+    "Further development scoped separately",
+  ],
+} as const;
+
+export const BUSINESS_WHY = [
+  { title: "Talented & mentored", detail: "student teams" },
+  { title: "Structured and", detail: "fast execution" },
+  { title: "Clear scope,", detail: "informed decisions" },
+  { title: "A pipeline for", detail: "future talent" },
+] as const;
+
+export const FINAL_CTA = {
+  title: "Not sure if your problem is a fit?",
+  body: "Chat with us on WhatsApp. We'll help you explore the right approach.",
+} as const;
+
+export type LaunchRequest = {
+  name: string;
+  company: string;
+  phone: string;
+  problem: string;
+  solutionType: string;
+};
+
+// Rules and SOLUTION_TYPES mirror launchRequestSchema in
+// backend/src/modules/landing/landing.validator.js.
+function launchTextError(
+  value: string,
+  min: number,
+  max: number,
+  pattern: RegExp,
+  message: string
+) {
+  const text = value.trim();
+  if (text.length > max) return `Keep this under ${max} characters.`;
+  return text.length < min || !pattern.test(text) ? message : "";
+}
+
+export function validateLaunchProblem(problem: string) {
+  return launchTextError(
+    problem,
+    15,
+    1000,
+    /\p{L}/u,
+    "Describe the problem in a sentence or two."
+  );
+}
+
+/** Returns the first problem with the contact step, or "" when it is valid. */
+export function validateLaunchRequest(request: LaunchRequest) {
+  return (
+    validateLaunchProblem(request.problem) ||
+    launchTextError(
+      request.name,
+      2,
+      120,
+      /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u,
+      "Enter your name using letters only."
+    ) ||
+    (/^[6-9]\d{9}$/.test(request.phone.trim())
+      ? ""
+      : "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.") ||
+    launchTextError(
+      request.company,
+      2,
+      200,
+      /[\p{L}\p{N}]/u,
+      "Enter your organisation name."
+    ) ||
+    ((SOLUTION_TYPES as readonly string[]).includes(request.solutionType)
+      ? ""
+      : "Choose a type of solution.")
+  );
+}
+
+/** Pre-filled WhatsApp message sent from the hero form. */
+export function buildLaunchMessage(request: LaunchRequest) {
+  return [
+    "Hello ImReady, I would like to register my interest in an industry project.",
+    "",
+    `Project requirement: ${request.problem.trim()}`,
+    `Your name: ${request.name.trim()}`,
+    `Mobile number: +91 ${request.phone.trim()}`,
+    `Organisation name: ${request.company.trim()}`,
+    `Type of solution: ${request.solutionType}`,
+    "",
+    "I understand this is an initial enquiry; no payment is being made at this stage.",
+  ].join("\n");
+}
 
 export const TERMS = [
   ["First", "Pay ₹449 to reserve"],

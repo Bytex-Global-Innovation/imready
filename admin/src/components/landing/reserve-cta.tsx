@@ -1,11 +1,16 @@
 "use client";
 
 import { REFUND_COPY, SITE } from "@/constants/founder-landing";
+import { goToSection } from "@/components/landing/landing-scroll";
 import TalkToUs from "@/components/landing/talk-to-us";
 
 type Placement = "inline" | "header";
 
 function goToShareProblem() {
+  if (!SITE.shareProblemEnabled) {
+    goToSection("#register");
+    return;
+  }
   const next = `#${SITE.shareProblemHash}`;
   if (window.location.hash !== next) {
     window.history.pushState({ imreadyShare: true }, "", next);
@@ -39,7 +44,9 @@ export default function ReserveCta({
         }
       >
         <a
-          href={`/#${SITE.shareProblemHash}`}
+          href={
+            SITE.shareProblemEnabled ? `/#${SITE.shareProblemHash}` : "#register"
+          }
           className={primaryBtnClass}
           onClick={(event) => {
             event.preventDefault();

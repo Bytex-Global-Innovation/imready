@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const LandingShareProblem = require('@modules/landing/landing-submission.model');
+const LandingLaunchRequest = require('@modules/landing/launch-request.model');
 
 function formatSubmittedAt(value) {
   if (!value) return '—';
@@ -153,7 +154,74 @@ async function getShareProblem(id) {
   return serializeClient(row, { includeMessage: true });
 }
 
+async function saveLaunchRequest(payload) {
+  const row = await LandingLaunchRequest.create({
+    uuid: crypto.randomUUID(),
+    name: payload.name,
+    phone: payload.phone,
+    company: payload.company,
+    solutionType: payload.solutionType,
+    problem: payload.problem,
+  });
+  return { uuid: row.uuid };
+}
+
+async function listLaunchRequests({ page = 1, pageSize = 10, search } = {}) {
+  const safePage = Math.max(1, Math.floor(Number(page)) || 1);
+  const safePageSize = Math.min(50, Math.max(1, Math.floor(Number(pageSize)) || 10));
+  const where = {};
+
+  const query = typeof search === 'string' ? search.trim() : '';
+  if (query) {
+    const term = `%${query}%`;
+    where[Op.or] = ['name', 'company', 'phone', 'solutionType', 'problem'].map(
+      (field) => ({ [field]: { [Op.like]: term } }),
+    );
+  }
+
+  const { rows, count } = await LandingLaunchRequest.findAndCountAll({
+    where,
+    order: [['id', 'DESC']],
+    limit: safePageSize,
+    offset: (safePage - 1) * safePageSize,
+  });
+
+  return {
+    clients: rows.map((row) => ({
+      id: String(row.id),
+      uuid: row.uuid,
+      name: row.name,
+      phone: row.phone,
+      company: row.company,
+      solutionType: row.solutionType,
+      problem: row.problem,
+      createdAt: row.createdAt,
+      submittedAtLabel: formatSubmittedAt(row.createdAt),
+    })),
+    page: safePage,
+    pageSize: safePageSize,
+    totalPages: Math.max(1, Math.ceil(count / safePageSize)),
+    total: count,
+  };
+}
+
+async function deleteLaunchRequest(id) {
+  const deleted = /^\d{1,20}$/.test(String(id))
+    ? await LandingLaunchRequest.destroy({ where: { id } })
+    : 0;
+  if (!deleted) {
+    const error = new Error('This client was already deleted or does not exist.');
+    error.status = 404;
+    throw error;
+  }
+  return { id: String(id), deleted: true };
+}
+
 module.exports = {
+  formatSubmittedAt,
+  deleteLaunchRequest,
+  saveLaunchRequest,
+  listLaunchRequests,
   saveInterest,
   saveDetails,
   listShareProblems,

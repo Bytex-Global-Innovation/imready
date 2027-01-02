@@ -9,18 +9,18 @@ export default function LandingCaseStudies() {
       className="border-t border-[var(--landing-border)] py-14 sm:py-20"
     >
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <p className="text-xs font-semibold tracking-[0.16em] text-[var(--landing-primary)] uppercase">
-          Case studies
+        <p className="text-sm font-extrabold tracking-[0.16em] text-[var(--landing-primary)] uppercase">
+          Selected work
         </p>
         <h2
           id="work-title"
-          className="mt-2 max-w-2xl font-[family-name:var(--font-landing-display)] text-4xl font-bold tracking-tight sm:text-5xl"
+          className="mt-2 max-w-3xl font-[family-name:var(--font-landing-display)] text-4xl font-bold tracking-tight sm:text-5xl"
         >
-          Work we have shipped
+          Real problems. Technology solutions we&apos;ve built.
         </h2>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--landing-muted)]">
-          Three products ImReady helped build, from AI agents and online stores
-          to data platforms.
+          A glimpse of the different business challenges ImReady has helped turn
+          into technology solutions.
         </p>
 
         <ol className="mt-10 grid gap-12">

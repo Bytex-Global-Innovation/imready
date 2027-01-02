@@ -5,6 +5,8 @@ const landingController = require('@modules/landing/landing.controller');
 const {
   interestSchema,
   detailsSchema,
+  launchRequestSchema,
+  clickSchema,
   validateBody,
 } = require('@modules/landing/landing.validator');
 const { createRateLimiter } = require('@middleware/rate-limit.middleware');
@@ -30,6 +32,23 @@ router.put(
   shareProblemLimiter,
   validateBody(detailsSchema),
   landingController.saveDetails,
+);
+
+router.post(
+  '/launch-request',
+  shareProblemLimiter,
+  validateBody(launchRequestSchema),
+  landingController.saveLaunchRequest,
+);
+
+// Separate from the form limiter so clicks never use up form submissions.
+const clickLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 120 });
+
+router.post(
+  '/click',
+  clickLimiter,
+  validateBody(clickSchema),
+  landingController.saveClick,
 );
 
 module.exports = router;
